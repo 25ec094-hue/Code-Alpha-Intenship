@@ -1,0 +1,93 @@
+#include <iostream>
+#include <fstream>
+#include <string>
+#include <functional>
+
+using namespace std;
+
+string hashPassword(const string &password) {
+    hash<string> h;
+    return to_string(h(password));
+}
+
+bool userExists(const string &username) {
+    ifstream file("users.txt");
+    string u, p;
+    while (file >> u >> p) {
+        if (u == username) {
+            file.close();
+            return true;
+        }
+    }
+    file.close();
+    return false;
+}
+
+void registerUser() {
+    string username, password;
+    cout << "Enter Username: ";
+    cin >> username;
+    cout << "Enter Password: ";
+    cin >> password;
+
+    if (username.empty() || password.empty()) {
+        cout << "Registration Failed\n";
+        return;
+    }
+
+    if (userExists(username)) {
+        cout << "Username Already Exists\n";
+        return;
+    }
+
+    ofstream file("users.txt", ios::app);
+    file << username << " " << hashPassword(password) << endl;
+    file.close();
+
+    cout << "Registration Successful\n";
+}
+
+void loginUser() {
+    string username, password;
+    cout << "Enter Username: ";
+    cin >> username;
+    cout << "Enter Password: ";
+    cin >> password;
+
+    ifstream file("users.txt");
+    string u, p;
+    bool success = false;
+
+    while (file >> u >> p) {
+        if (u == username && p == hashPassword(password)) {
+            success = true;
+            break;
+        }
+    }
+    file.close();
+
+    if (success)
+        cout << "Login Successful\n";
+    else
+        cout << "Invalid Username or Password\n";
+}
+
+int main() {
+    int choice;
+    do {
+        cout << "\n1. Register\n2. Login\n3. Exit\nEnter Choice: ";
+        cin >> choice;
+
+        if (choice == 1)
+            registerUser();
+        else if (choice == 2)
+            loginUser();
+        else if (choice == 3)
+            cout << "Program Exited\n";
+        else
+            cout << "Invalid Choice\n";
+
+    } while (choice != 3);
+
+    return 0;
+}
